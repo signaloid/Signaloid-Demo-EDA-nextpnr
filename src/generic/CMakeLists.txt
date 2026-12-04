@@ -1,0 +1,1 @@
+../../submodules/nextpnr/generic/CMakeLists.txt

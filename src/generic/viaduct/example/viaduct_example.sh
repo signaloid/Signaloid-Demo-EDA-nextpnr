@@ -1,0 +1,1 @@
+../../../../submodules/nextpnr/generic/viaduct/example/viaduct_example.sh

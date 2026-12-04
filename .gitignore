@@ -1,0 +1,7 @@
+# Native build products.
+build/
+nextpnr-uxhw
+demo-native-mc
+tests/*.o
+tests/uxhw-sstaMax-test
+data.out

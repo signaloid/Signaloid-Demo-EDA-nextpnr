@@ -1,0 +1,15 @@
+[submodule "submodules/common"]
+	path = submodules/common
+	url = ../../signaloid/Signaloid-Demo-CommonUtilityRoutines.git
+[submodule "submodules/compat"]
+	path = submodules/compat
+	url = ../../signaloid/Signaloid-Demo-UxHwCompatibilityForNativeExecution.git
+[submodule "submodules/nextpnr"]
+	path = submodules/nextpnr
+	url = ../../YosysHQ/nextpnr.git
+[submodule "submodules/eigen"]
+	path = submodules/eigen
+	url = ../../eigen-mirror/eigen.git
+[submodule "submodules/icestorm"]
+	path = submodules/icestorm
+	url = ../../YosysHQ/icestorm.git

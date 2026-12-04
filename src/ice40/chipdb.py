@@ -1,0 +1,1 @@
+../../uxhw-modifications/ice40/chipdb.py

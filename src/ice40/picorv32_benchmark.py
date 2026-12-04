@@ -1,0 +1,1 @@
+../../submodules/nextpnr/ice40/picorv32_benchmark.py

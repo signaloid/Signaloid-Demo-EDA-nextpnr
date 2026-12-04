@@ -1,0 +1,1 @@
+../../submodules/nextpnr/machxo2/globals.cc

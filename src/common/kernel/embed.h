@@ -1,0 +1,1 @@
+../../../submodules/nextpnr/common/kernel/embed.h

@@ -1,0 +1,28 @@
+MinimumCore:
+      Class: C0Pro
+      Microarchitecture: Rome
+      DependencyTracking: Basic
+      MemorySize: 256000
+      Precision: 64
+
+TraceVariables:
+    - File: "main.c"
+      LineNumber: 145
+      Expression: "outputVariables[0:2]"
+
+BenchmarkingVariables:
+    - VariableName: outputVariables[0]
+      VariableDescription: Critical path delay (ns)
+      OutputObject: Distribution
+      CommandLineArguments: -S 0
+    - VariableName: outputVariables[1]
+      VariableDescription: Critical path frequency (MHz)
+      OutputObject: Distribution
+      CommandLineArguments: -S 1
+    - VariableName: outputVariables[2]
+      VariableDescription: Relative leakage (1 at nominal)
+      OutputObject: Distribution
+      CommandLineArguments: -S 2 --delay-model alpha-power
+
+BenchmarkingAllOutputs:
+    - CommandLineArguments: -S 3

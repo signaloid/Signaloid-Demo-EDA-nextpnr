@@ -1,0 +1,1 @@
+../../../submodules/nextpnr/common/place/static_util.h

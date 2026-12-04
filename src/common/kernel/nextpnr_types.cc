@@ -1,0 +1,1 @@
+../../../submodules/nextpnr/common/kernel/nextpnr_types.cc

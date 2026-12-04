@@ -1,0 +1,6 @@
+[
+  "-S 0 --json-file sail.json --device-type up5k --package sg48",
+  "-S 1 --json-file sail.json --device-type up5k --package sg48",
+  "-S 2 --delay-model alpha-power --json-file sail.json --device-type up5k --package sg48",
+  "-S 3 --json-file sail.json --device-type up5k --package sg48"
+]

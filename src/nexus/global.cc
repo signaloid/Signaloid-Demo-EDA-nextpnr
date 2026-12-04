@@ -1,0 +1,1 @@
+../../submodules/nextpnr/nexus/global.cc

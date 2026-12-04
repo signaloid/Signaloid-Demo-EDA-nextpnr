@@ -1,0 +1,1 @@
+../../submodules/nextpnr/ecp5/dcu_bitstream.h

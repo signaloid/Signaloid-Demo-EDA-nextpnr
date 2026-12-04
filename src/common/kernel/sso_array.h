@@ -1,0 +1,1 @@
+../../../submodules/nextpnr/common/kernel/sso_array.h

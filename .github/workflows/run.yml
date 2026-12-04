@@ -1,0 +1,105 @@
+on:
+  workflow_dispatch:
+  pull_request:
+
+jobs:
+
+  # A GitHub-hosted runner: the self-hosted check-submodules pool includes
+  # machines whose git cannot fetch the submodules with the PAT.
+  check-submodules:
+    runs-on: ubuntu-latest
+    steps:
+    # The repository itself is checked out with the default GITHUB_TOKEN.
+    # Its credentials are not persisted, so they are not sent to the
+    # submodule repositories, which the next step reaches with the PAT.
+    - name: Checkout repository
+      uses: actions/checkout@v6
+      with:
+        persist-credentials: false
+
+    # GIT_CONFIG_* rewrites signaloid URLs to carry CI_HELPER_PAT for this
+    # step only. Nothing is written to git config, so the token does not
+    # outlive the job.
+    - name: Check common and compat submodules up to date
+      run: |
+        git submodule update --init --recursive
+        git clean -fdx
+        git submodule foreach --recursive git clean -fdx
+        git submodule foreach 'case "$sm_path" in submodules/common|submodules/compat) git fetch -fup origin "+refs/heads/*:refs/remotes/origin/*" ;; esac'
+        git submodule update --remote --init -- submodules/common submodules/compat
+        clean=$(git status --porcelain submodules/common submodules/compat)
+        if [ "${clean}" == "" ]
+        then
+          echo "Submodules common and compat are up to date."
+        else
+          echo "Submodules are not up to date:"
+          echo "${clean}"
+          exit 1
+        fi
+
+
+  build-and-run-native-monte-carlo:
+    runs-on: ubuntu-latest
+    needs: check-submodules
+
+    steps:
+    # See check-submodules for why the checkout and the submodules are
+    # fetched with different credentials.
+    - name: Checkout code
+      uses: actions/checkout@v6
+      with:
+        persist-credentials: false
+
+    - name: Checkout submodules
+      run: |
+        git submodule update --init
+
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libgsl-dev libblas-dev libboost-dev libeigen3-dev gcc g++ make
+
+    - name: Compile application natively
+      run: |
+        make -j$(nproc) local-build
+
+    # Each Monte Carlo iteration places, routes and times the whole design,
+    # so the runs use few iterations.
+    - name: Run application
+      run: |
+        ./demo-native-mc -M 2 -S 0
+        ./demo-native-mc -M 2 -S 1
+        ./demo-native-mc -M 2 -S 2 --delay-model alpha-power
+        ./demo-native-mc -M 2 -S 0 --json-file inputs/sail-routed-up5k-sg48.json --device-type up5k --package sg48
+
+  # Checks the README's macOS instructions with Homebrew dependencies.
+  build-and-run-native-monte-carlo-macos:
+    runs-on: macos-latest
+    needs: check-submodules
+
+    steps:
+    # See check-submodules for why the checkout and the submodules are
+    # fetched with different credentials.
+    - name: Checkout code
+      uses: actions/checkout@v6
+      with:
+        persist-credentials: false
+
+    - name: Checkout submodules
+      run: |
+        git submodule update --init
+
+    - name: Install dependencies
+      run: |
+        brew install pkg-config boost eigen gsl
+
+    - name: Compile application natively
+      run: |
+        make -j$(sysctl -n hw.ncpu) local-build
+
+    # Each Monte Carlo iteration places, routes and times the whole design,
+    # so the runs use few iterations.
+    - name: Run application
+      run: |
+        ./demo-native-mc -M 2 -S 0
+        ./demo-native-mc -M 2 -S 2 --delay-model alpha-power

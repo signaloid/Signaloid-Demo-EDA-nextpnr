@@ -1,0 +1,1 @@
+../../../submodules/nextpnr/common/kernel/str_ring_buffer.h
