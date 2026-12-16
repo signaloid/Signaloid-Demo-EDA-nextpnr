@@ -1,9 +1,8 @@
 # UxHw® Modifications for nextpnr SSTA
 
 This directory holds the nextpnr files that this application changes, and the new headers that add statistical static timing analysis (SSTA).
-`src/` links every file of `submodules/nextpnr/`, and links these files in place of the upstream ones.
-These are the only copies, so edit them here.
-
+`setup-src.sh` links every file of `submodules/nextpnr/` into `src/`, and links these files in place of the upstream ones.
+These are the only copies, so edit them here. Rerun `setup-src.sh` only when you add or remove a file.
 
 | File | Change | Purpose |
 |------|--------|---------|

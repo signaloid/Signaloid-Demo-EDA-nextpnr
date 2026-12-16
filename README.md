@@ -38,7 +38,8 @@ git submodule update --init
 
 - `submodules/nextpnr`: upstream nextpnr, unchanged.
 - `uxhw-modifications/`: the nextpnr files that this application changes, and the new SSTA headers.
-- `src/`: the build directory. It holds the application driver (`main.c`, `kernel.c`, `utilities.c`, `nextpnr_component.cc`, `chipdb_loader.cc`) and links to every nextpnr source file, with the modified files linked from `uxhw-modifications/` instead.
+- `setup-src.sh`: links every nextpnr source file into `src/`, with the modified files linked from `uxhw-modifications/` instead. `src/` is committed, so only rerun it after bumping `submodules/nextpnr` or adding or removing a file in `uxhw-modifications/`.
+- `src/`: the build directory. It holds the application driver (`main.c`, `kernel.c`, `utilities.c`, `nextpnr_component.cc`, `chipdb_loader.cc`) and the nextpnr source tree that `setup-src.sh` creates.
 - `inputs/`: the input design and the iCE40 UP5K chip database. See [`inputs/README.md`](inputs/README.md).
 - `tests/`: a native unit test of the arrival-time max.
 
@@ -85,7 +86,7 @@ make local-build
 ```
 
 This builds the native Monte Carlo executable `demo-native-mc` at the repository root, against the UxHw® compatibility shim in `submodules/compat`.
-`src/` is committed, so the build needs no setup step.
+`src/` is committed, so the build does not need to run `setup-src.sh` first.
 
 ### Execution
 
