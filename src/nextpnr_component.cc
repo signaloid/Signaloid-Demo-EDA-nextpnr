@@ -54,7 +54,7 @@
 #include <memory>
 
 /*
- *	nextpnr headers, from the source overlay in src/.
+ *	nextpnr headers — available after setup-src.sh creates the symlink overlay.
  *	Include paths are configured in the Makefile and config.mk.
  */
 #include "nextpnr.h"

@@ -3,6 +3,7 @@
 # [UxHw-SSTA Modification]
 #
 # Targets:
+#   setup-src        Create the source overlay (symlinks + UxHw modifications)
 #   local-build      Build the application natively (nextpnr + template + compat)
 #   local-run        Build and run locally in Monte Carlo mode (-S 0 -M 10)
 #   test-ssta-max    Native unit test of the Clark / canonical SSTA max
@@ -23,9 +24,7 @@
 #   - GSL (for compat library Monte Carlo mode)
 #   - Pre-built chipdb .bin files (set CHIPDB_ROOT; default is inputs/chipdb, which has ice40 up5k)
 #
-# src/ is committed with the nextpnr source overlay in it: links into
-# submodules/nextpnr, with the modified files linked from uxhw-modifications/.
-# The build compiles it in place and needs no setup step.
+# local-build runs setup-src.sh first if the source overlay in src/ is out of date.
 
 # --- Configuration ---
 
@@ -68,7 +67,7 @@ CXXFLAGS := -std=c++17 -O2 -Wall \
 # the include to router2.h in 87109b99, after the pinned commit.
 CXXFLAGS += -include functional
 
-# Include paths (all relative to the source overlay in src/)
+# Include paths (all relative to the setup-src overlay in src/)
 NEXTPNR_INCLUDES := \
 	-Isrc/common/kernel \
 	-Isrc/$(ARCH) \
@@ -122,7 +121,7 @@ DRIVER_CXX_SRCS := \
 	src/nextpnr_component.cc \
 	src/chipdb_loader.cc
 
-# nextpnr kernel sources (from the source overlay in src/)
+# nextpnr kernel sources (from setup-src overlay)
 NEXTPNR_KERNEL_SRCS := \
 	src/common/kernel/basectx.cc \
 	src/common/kernel/bits.cc \
@@ -252,6 +251,19 @@ CPP_OBJS := $(addprefix $(BUILD_DIR)/,$(NEXTPNR_3RDPARTY_CPP_SRCS:.cpp=.o))
 LDLIBS := $(GSL_LDFLAGS) -lgsl -lgslcblas -lm -lstdc++ -lpthread
 
 
+# --- Source overlay setup ---
+
+.PHONY: setup-src
+setup-src:
+	./setup-src.sh
+
+# src/ is committed, so a fresh clone builds without setup-src.sh. Its
+# modified files are links into uxhw-modifications/, so edits there need no
+# rerun. Only run setup-src.sh when src/ is missing the overlay.
+src/common/kernel/ssta_pass.h:
+	./setup-src.sh
+
+
 # --- Local (native) targets ---
 
 .PHONY: local-build local-run clean
@@ -259,12 +271,16 @@ LDLIBS := $(GSL_LDFLAGS) -lgsl -lgslcblas -lm -lstdc++ -lpthread
 # The benchmarking tool runs the native build under the name demo-native-mc.
 NATIVE_MC := demo-native-mc
 
-local-build: $(APP)
+local-build: src/common/kernel/ssta_pass.h $(APP)
 	cp $(APP) $(NATIVE_MC)
 	@echo "Local build complete: $(APP) (arch: $(ARCH))"
 
 $(APP): $(C_OBJS) $(CXX_OBJS) $(CPP_OBJS)
 	$(CXX) $(CXXFLAGS) -o $@ $^ $(LDLIBS)
+
+# Compile only after setup-src.sh has finished, so that a parallel build
+# does not compile a half-made source overlay.
+$(C_OBJS) $(CXX_OBJS) $(CPP_OBJS): | src/common/kernel/ssta_pass.h
 
 # Upstream placer_heap.cc calls Eigen::initParallel(), which newer Eigen
 # releases mark as deprecated. Silence that warning for this file only.
